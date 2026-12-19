@@ -5,7 +5,7 @@ APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/appcompactor/services.jar/0001-Disable-app-compaction.patch" &> /dev/null || true
 
 # Disable FM Radio country restrictions
-if [[ "$(GET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_FMRADIO_CONFIG_CHIP_VENDOR")" != "0" ]]; then
+if [[ "$(GET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_FMRADIO_CONFIG_CHIP_VENDOR")" != "0" ]] && [ -f "$WORK_DIR/system/system/framework/samsungfmradiolib.jar" ]; then
     SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_FMRADIO_CONFIG_AVOID_REGION" --delete
 
     SMALI_PATCH "system" "system/framework/samsungfmradiolib.jar" \
@@ -120,7 +120,7 @@ if $HIDE_STOCK_HEADS_UP; then
     else
         LOG "- Disabling stock heads-up in \"${HU_FILE#"$SYSTEMUI_DIR"/}\""
         perl -0pi -e '
-            s{(\.method [^\n]*? (?:checkHeadsUp|shouldHeadsUpWhenAwake)\([^\n]*\)Z\n).*?(\.end method)}{$1    .locals 1\n\n    const/4 v0, 0x0\n\n    return v0\n$2}gs
+            s|(\.method [^\n]*? (?:checkHeadsUp|shouldHeadsUpWhenAwake)\([^\n)]*\)Z\n).*?(\.end method)}{$1    .locals 1\n\n    const/4 v0, 0x0\n\n    return v0\n$2}gs
         ' "$HU_FILE"
         if ! grep -A4 -E '^\.method .* (checkHeadsUp|shouldHeadsUpWhenAwake)\(' "$HU_FILE" | grep -q "const/4 v0, 0x0"; then
             LOGW "heads-up methods not patched, stock heads-up left alone"
