@@ -120,7 +120,7 @@ if $HIDE_STOCK_HEADS_UP; then
     else
         LOG "- Disabling stock heads-up in \"${HU_FILE#"$SYSTEMUI_DIR"/}\""
         perl -0pi -e '
-            s|(\.method [^\n]*? (?:checkHeadsUp|shouldHeadsUpWhenAwake)\([^\n)]*\)Z\n).*?(\.end method)}{$1    .locals 1\n\n    const/4 v0, 0x0\n\n    return v0\n$2}gs
+            s{(\.method [^\n]*? (?:checkHeadsUp|shouldHeadsUpWhenAwake)\([^\n]*\)Z\n).*?(\.end method)}{$1    .locals 1\n\n    const/4 v0, 0x0\n\n    return v0\n$2}gs
         ' "$HU_FILE"
         if ! grep -A4 -E '^\.method .* (checkHeadsUp|shouldHeadsUpWhenAwake)\(' "$HU_FILE" | grep -q "const/4 v0, 0x0"; then
             LOGW "heads-up methods not patched, stock heads-up left alone"
